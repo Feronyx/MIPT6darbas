@@ -10,9 +10,11 @@ public class DataLoader extends Thread {
     private static final String TAG = "DataLoader";
 
     private String urlAddress;
+    private MainActivity activity;
 
-    public DataLoader(String urlAddress) {
+    public DataLoader(MainActivity activity, String urlAddress) {
         Log.d(TAG, "DataLoader constructor called");
+        this.activity = activity;
         this.urlAddress = urlAddress;
     }
 
@@ -25,11 +27,16 @@ public class DataLoader extends Thread {
             BufferedReader reader = new BufferedReader(
                     new InputStreamReader(connection.getInputStream()));
 
+            String result = "";
             String line;
             while ((line = reader.readLine()) != null) {
-                Log.d(TAG, line);
+                result = result + line;
             }
+
             reader.close();
+
+            final String jsonData = result;
+            activity.runOnUiThread(() -> activity.showRates(jsonData));
         } catch (Exception e) {
             Log.e(TAG, "run error: " + e.getMessage());
         }
